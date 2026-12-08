@@ -30,7 +30,6 @@ export default function AllProjects() {
     <section id="projects" className="min-h-screen pt-28 pb-24 bg-bg-base">
       <div className="max-w-content mx-auto px-6 md:px-10">
         <div className="text-center mb-16 space-y-4">
-          <p className="section-label">Full Archive</p>
           <h2 className="section-title text-white">All Built Systems</h2>
           <p className="text-text-2 max-w-xl mx-auto text-lg font-light">
             Complete project archive grouped by technical domain

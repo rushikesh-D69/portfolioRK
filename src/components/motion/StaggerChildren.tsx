@@ -1,8 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
-import type { ReactNode } from "react";
-import { useMounted } from "@/hooks/useMounted";
+import { animate, stagger as staggerDelay, useInView } from "framer-motion";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { EASE_OUT } from "@/lib/motion";
 
 interface StaggerChildrenProps {
   children: ReactNode;
@@ -11,54 +11,42 @@ interface StaggerChildrenProps {
   delay?: number;
 }
 
-export default function StaggerChildren({
-  children,
-  className = "",
-  stagger = 0.1,
-  delay = 0,
-}: StaggerChildrenProps) {
-  const mounted = useMounted();
+/** Staggered reveal for a group that starts below the fold; on-screen groups are never hidden. */
+export default function StaggerChildren({ children, className = "", stagger = 0.1, delay = 0 }: StaggerChildrenProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const armed = useRef(false);
+  const inView = useInView(ref, { once: true, margin: "-60px" });
 
-  if (!mounted) {
-    return <div className={className}>{children}</div>;
-  }
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (el.getBoundingClientRect().top >= window.innerHeight) {
+      for (const child of Array.from(el.children) as HTMLElement[]) {
+        child.style.opacity = "0";
+        child.style.transform = "translateY(24px)";
+      }
+      armed.current = true;
+    }
+  }, []);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!inView || !armed.current || !el) return;
+    armed.current = false;
+    animate(
+      Array.from(el.children) as HTMLElement[],
+      { opacity: 1, transform: "translateY(0px)" },
+      { duration: 0.6, ease: EASE_OUT, delay: staggerDelay(stagger, { startDelay: delay }) },
+    );
+  }, [inView, stagger, delay]);
 
   return (
-    <motion.div
-      className={className}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-60px" }}
-      variants={{
-        hidden: {},
-        visible: { transition: { staggerChildren: stagger, delayChildren: delay } },
-      }}
-    >
+    <div ref={ref} className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
-export function StaggerItem({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <motion.div
-      className={className}
-      variants={{
-        hidden: { opacity: 0, y: 24 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
-        },
-      }}
-    >
-      {children}
-    </motion.div>
-  );
+export function StaggerItem({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={className}>{children}</div>;
 }

@@ -4,6 +4,7 @@ import { useRef, useMemo, useState, useEffect, type MutableRefObject } from "rea
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Line } from "@react-three/drei";
 import * as THREE from "three";
+import { useInView, useReducedMotion } from "framer-motion";
 
 export interface MouseRef {
   x: number;
@@ -71,17 +72,19 @@ function OrbitRing({
   tilt,
   phase,
   count,
+  still,
 }: {
   radius: number;
   speed: number;
   tilt: number;
   phase: number;
   count: number;
+  still: boolean;
 }) {
   const groupRef = useRef<THREE.Group>(null);
 
   useFrame((_, delta) => {
-    if (groupRef.current) groupRef.current.rotation.y += delta * speed;
+    if (groupRef.current && !still) groupRef.current.rotation.y += delta * speed;
   });
 
   const satellites = useMemo(
@@ -113,9 +116,11 @@ function OrbitRing({
 function NetworkGraph({
   mouseRef,
   lite,
+  still,
 }: {
   mouseRef: MutableRefObject<MouseRef>;
   lite: boolean;
+  still: boolean;
 }) {
   const rootRef = useRef<THREE.Group>(null);
   const orbits = lite ? ORBITS_LITE : ORBITS_FULL;
@@ -124,8 +129,8 @@ function NetworkGraph({
   useFrame((state) => {
     if (!rootRef.current) return;
     const { x, y } = mouseRef.current;
-    const targetY = x * 0.28 + state.clock.elapsedTime * 0.03;
-    const targetX = y * 0.14;
+    const targetY = still ? 0 : x * 0.28 + state.clock.elapsedTime * 0.03;
+    const targetX = still ? 0 : y * 0.14;
     rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, targetY, 0.035);
     rootRef.current.rotation.x = THREE.MathUtils.lerp(rootRef.current.rotation.x, targetX, 0.035);
   });
@@ -134,7 +139,7 @@ function NetworkGraph({
 
   return (
     <group ref={rootRef}>
-      <Float speed={0.9} rotationIntensity={0.05} floatIntensity={0.18}>
+      <Float speed={still ? 0 : 0.9} rotationIntensity={0.05} floatIntensity={0.18}>
         <group>
           <GlowingNode position={HUB} size={lite ? 0.08 : 0.1} color="#3B82F6" />
           <mesh position={HUB}>
@@ -163,7 +168,7 @@ function NetworkGraph({
             ))}
 
           {orbits.map((orbit, i) => (
-            <OrbitRing key={i} {...orbit} />
+            <OrbitRing key={i} {...orbit} still={still} />
           ))}
         </group>
       </Float>
@@ -174,9 +179,11 @@ function NetworkGraph({
 function SceneContent({
   mouseRef,
   lite,
+  still,
 }: {
   mouseRef: MutableRefObject<MouseRef>;
   lite: boolean;
+  still: boolean;
 }) {
   return (
     <>
@@ -184,7 +191,7 @@ function SceneContent({
       <ambientLight intensity={0.12} />
       <pointLight position={[4, 3, 4]} intensity={0.55} color="#3B82F6" />
       <pointLight position={[-4, -2, 3]} intensity={0.3} color="#8B5CF6" />
-      <NetworkGraph mouseRef={mouseRef} lite={lite} />
+      <NetworkGraph mouseRef={mouseRef} lite={lite} still={still} />
     </>
   );
 }
@@ -192,6 +199,8 @@ function SceneContent({
 export default function HeroScene() {
   const mouseRef = useRef<MouseRef>({ x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
+  const onScreen = useInView(containerRef, { margin: "100px" });
+  const still = useReducedMotion() ?? false;
   const [lite, setLite] = useState(false);
 
   useEffect(() => {
@@ -237,12 +246,13 @@ export default function HeroScene() {
       </div>
 
       <Canvas
+        frameloop={onScreen ? "always" : "never"}
         camera={{ position: [0, 0, 5.5], fov: 42 }}
         dpr={lite ? [1, 1] : [1, 1.5]}
         gl={{ alpha: true, antialias: !lite, powerPreference: "high-performance" }}
         style={{ background: "transparent", pointerEvents: "none", touchAction: "pan-y" }}
       >
-        <SceneContent mouseRef={mouseRef} lite={lite} />
+        <SceneContent mouseRef={mouseRef} lite={lite} still={still} />
       </Canvas>
     </div>
   );

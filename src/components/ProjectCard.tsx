@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import SafeImage from "@/components/ui/SafeImage";
 import { Github, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { getCategoryLabel, getResearchKindLabel, type Project } from "@/data/projects";
@@ -26,7 +26,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
       >
         {/* Image */}
         <div className="relative w-full pb-[58%] overflow-hidden bg-bg-3">
-          <Image
+          <SafeImage
             src={assetPath(image)}
             alt={title}
             fill

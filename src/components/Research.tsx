@@ -29,7 +29,6 @@ export default function Research() {
       <section id="research" className="section-padding border-t border-[rgba(255,255,255,0.06)]">
         <div className="max-w-content mx-auto px-6 md:px-10">
           <SectionHeader
-            label="Research"
             title={
               <>
                 <span className="block">Applied Research</span>
@@ -47,7 +46,7 @@ export default function Research() {
                   <StaggerItem key={title}>
                     <article
                       onClick={() => project && setActiveProject(project)}
-                      className="surface-elevated rounded-2xl overflow-hidden flex flex-col border border-[rgba(255,255,255,0.06)] hover:border-[rgba(59,130,246,0.25)] transition-all duration-300 cursor-pointer group relative"
+                      className="surface-elevated rounded-2xl overflow-hidden flex flex-col border border-[rgba(255,255,255,0.06)] hover:border-[rgba(59,130,246,0.25)] transition-colors duration-200 cursor-pointer group relative"
                     >
                       {/* "Click to expand" hint on hover */}
                       <div className="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200">

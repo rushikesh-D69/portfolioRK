@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { navLinks } from "@/data/nav";
 import { Menu, X } from "lucide-react";
 import { useMounted } from "@/hooks/useMounted";
+import { EASE_OUT, scrollBehavior } from "@/lib/motion";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -52,7 +53,7 @@ export default function Navbar() {
 
   const scrollTo = (href: string) => {
     setMenuOpen(false);
-    document.querySelector(href)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector(href)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   };
 
   if (!mounted) {
@@ -64,10 +65,10 @@ export default function Navbar() {
       className="fixed top-4 md:top-5 left-0 right-0 z-50 px-4 md:px-6 pointer-events-none"
       initial={{ y: -16, opacity: 0 }}
       animate={{ y: visible ? 0 : -120, opacity: visible ? 1 : 0 }}
-      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.35, ease: EASE_OUT }}
     >
       <nav
-        className={`pointer-events-auto max-w-5xl mx-auto flex items-center justify-between transition-all duration-500 rounded-full border ${
+        className={`pointer-events-auto max-w-5xl mx-auto flex items-center justify-between transition-[height,padding,background-color,border-color,box-shadow] duration-300 ease-in-out-strong rounded-full border ${
           scrolled
             ? "h-12 px-4 md:px-5 bg-[rgba(8,8,8,0.82)] backdrop-blur-[12px] border-[rgba(255,255,255,0.1)] shadow-[0_8px_40px_rgba(0,0,0,0.45),0_0_0_1px_rgba(59,130,246,0.06)]"
             : "h-14 px-5 md:px-6 bg-[rgba(8,8,8,0.55)] backdrop-blur-[10px] border-[rgba(255,255,255,0.08)] shadow-[0_4px_24px_rgba(0,0,0,0.35)]"

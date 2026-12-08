@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import SafeImage from "@/components/ui/SafeImage";
 import {
   X,
   Github,
@@ -54,12 +54,17 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   const [showScrollHint, setShowScrollHint] = useState(true);
 
   const galleryImages = useMemo(() => buildGalleryImages(project), [project]);
+  const [closing, setClosing] = useState(false);
+  const requestClose = useCallback(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) onClose();
+    else setClosing(true);
+  }, [onClose]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         if (lightboxSrc) setLightboxSrc(null);
-        else onClose();
+        else requestClose();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -70,7 +75,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = prevOverflow;
     };
-  }, [onClose, lightboxSrc]);
+  }, [requestClose, lightboxSrc]);
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
@@ -81,18 +86,23 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   return (
     <>
       <div
-        onClick={onClose}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6 md:p-10 animate-fade-in"
+        onClick={requestClose}
+        onAnimationEnd={(e) => {
+          if (closing && e.target === e.currentTarget) onClose();
+        }}
+        className={`fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6 md:p-10 ${
+          closing ? "animate-fade-out" : "animate-fade-in"
+        }`}
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="relative flex w-full max-w-4xl max-h-[min(92vh,920px)] flex-col overflow-hidden rounded-2xl border border-[rgba(255,255,255,0.08)] bg-[#050505] shadow-2xl animate-scale-up"
+          className={`relative flex w-full max-w-4xl max-h-[min(92vh,920px)] flex-col overflow-hidden rounded-2xl border border-[rgba(255,255,255,0.08)] bg-[#050505] shadow-2xl ${closing ? "animate-scale-down" : "animate-scale-up"}`}
         >
           <button
-            onClick={onClose}
+            onClick={requestClose}
             aria-label="Close modal"
             suppressHydrationWarning
-            className="absolute right-3 top-3 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-black/70 text-white backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:border-primary hover:bg-primary/90 sm:right-4 sm:top-4"
+            className="absolute right-3 top-3 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-black/70 text-white backdrop-blur-sm transition-[transform,border-color,background-color] duration-150 hover:scale-110 hover:border-primary hover:bg-primary/90 sm:right-4 sm:top-4"
           >
             <X size={20} />
           </button>
@@ -102,7 +112,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
           >
             <div className="relative h-44 w-full overflow-hidden sm:h-56 md:h-64">
-              <Image
+              <SafeImage
                 src={assetPath(image)}
                 alt={title}
                 fill
@@ -164,7 +174,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                           onClick={() => setLightboxSrc(src)}
                           className="relative h-16 w-24 flex-shrink-0 snap-start overflow-hidden rounded-lg border border-border-c/60 bg-bg-3 transition-colors hover:border-primary/50 sm:h-20 sm:w-32"
                         >
-                          <Image
+                          <SafeImage
                             src={assetPath(src)}
                             alt={`${title} preview ${index + 1}`}
                             fill
@@ -182,10 +192,10 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                         key={src}
                         type="button"
                         onClick={() => setLightboxSrc(src)}
-                        className="group relative overflow-hidden rounded-xl border border-border-c/60 bg-bg-3 text-left transition-all duration-200 hover:border-primary/40 hover:shadow-[0_0_24px_rgba(59,130,246,0.12)]"
+                        className="group relative overflow-hidden rounded-xl border border-border-c/60 bg-bg-3 text-left transition-[border-color,box-shadow] duration-200 hover:border-primary/40 hover:shadow-[0_0_24px_rgba(59,130,246,0.12)]"
                       >
                         <div className="relative aspect-[16/10] w-full">
-                          <Image
+                          <SafeImage
                             src={assetPath(src)}
                             alt={`${title} screenshot ${index + 1}`}
                             fill
@@ -235,7 +245,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                   {tags.map((tag) => (
                     <Badge
                       key={tag}
-                      className="border border-border-c/80 bg-bg-2 px-3 py-1 text-xs text-text-2 transition-all duration-200 hover:border-primary hover:text-white"
+                      className="border border-border-c/80 bg-bg-2 px-3 py-1 text-xs text-text-2 transition-colors duration-200 hover:border-primary hover:text-white"
                     >
                       {tag}
                     </Badge>
@@ -278,7 +288,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
               className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex h-16 items-end justify-center bg-gradient-to-t from-[#050505] via-[#050505]/80 to-transparent pb-2"
             >
               <span className="flex items-center gap-1 text-[0.65rem] font-medium uppercase tracking-widest text-text-3">
-                <ChevronDown size={14} className="animate-bounce" />
+                <ChevronDown size={14} aria-hidden />
                 Scroll for more
               </span>
             </div>
@@ -303,7 +313,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             className="relative h-[min(85vh,900px)] w-full max-w-5xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <Image
+            <SafeImage
               src={assetPath(lightboxSrc)}
               alt={`${title} full view`}
               fill

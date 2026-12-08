@@ -14,7 +14,6 @@ export default function FeaturedProjects() {
     <section id="projects" className="section-padding border-t border-[rgba(255,255,255,0.06)]">
       <div className="max-w-content mx-auto px-6 md:px-10">
         <SectionHeader
-          label="Systems Archive"
           title={
             <>
               <span className="block">Built Systems</span>

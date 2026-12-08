@@ -15,13 +15,18 @@ interface FlagshipProjectProps {
 
 export default function FlagshipProject({ project }: FlagshipProjectProps) {
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const requestClose = () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setOpen(false);
+    else setClosing(true);
+  };
   const impact =
     project.longDescription?.[0] ??
     project.description;
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && requestClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
@@ -102,11 +107,21 @@ export default function FlagshipProject({ project }: FlagshipProjectProps) {
 
     {open && (
       <div
-        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fade-in"
-        onClick={() => setOpen(false)}
+        className={`fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 ${
+          closing ? "animate-fade-out" : "animate-fade-in"
+        }`}
+        onClick={requestClose}
+        onAnimationEnd={(e) => {
+          if (closing && e.target === e.currentTarget) {
+            setClosing(false);
+            setOpen(false);
+          }
+        }}
       >
         <div
-          className="glass-card max-w-2xl w-full rounded-2xl p-8 md:p-10 max-h-[85vh] overflow-y-auto animate-scale-up"
+          className={`glass-card max-w-2xl w-full rounded-2xl p-8 md:p-10 max-h-[85vh] overflow-y-auto ${
+            closing ? "animate-scale-down" : "animate-scale-up"
+          }`}
           onClick={(e) => e.stopPropagation()}
         >
           <p className="section-label mb-3">Research Summary</p>
@@ -118,7 +133,7 @@ export default function FlagshipProject({ project }: FlagshipProjectProps) {
               </li>
             ))}
           </ul>
-          <Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>
+          <Button variant="secondary" onClick={requestClose}>Close</Button>
         </div>
       </div>
     )}

@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import ScrollProgress from "@/components/ScrollProgress";
 import ScrollRestore from "@/components/ScrollRestore";
 import BackToTop from "@/components/BackToTop";
+import MotionProvider from "@/components/motion/MotionProvider";
 import { BASE_PATH, SITE_URL } from "@/lib/site";
 
 const inter = Inter({
@@ -50,13 +51,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-bg-base text-text-1 font-inter antialiased relative">
         <ScrollRestore />
         <PageAtmosphere />
-        <div className="relative z-[1]">
-          <ScrollProgress />
-          <Navbar />
-          <main>{children}</main>
-          <Footer />
-          <BackToTop />
-        </div>
+        <MotionProvider>
+          <div className="relative z-[1]">
+            <ScrollProgress />
+            <Navbar />
+            <main>{children}</main>
+            <Footer />
+            <BackToTop />
+          </div>
+        </MotionProvider>
       </body>
     </html>
   );

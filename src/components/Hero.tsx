@@ -9,6 +9,7 @@ import Typewriter from "./Typewriter";
 import CredibilityStrip from "./CredibilityStrip";
 import { contactMailto } from "@/data/contact";
 import { heroTypewriterTexts } from "@/data/nav";
+import { scrollBehavior } from "@/lib/motion";
 
 const scenePlaceholder = (
   <div className="w-full h-[min(280px,32dvh)] sm:h-[min(340px,36dvh)] lg:h-[min(420px,42dvh)] rounded-2xl surface-clean" />
@@ -48,7 +49,7 @@ function DeferredHeroScene() {
 
 export default function Hero() {
   const scrollTo = (id: string) =>
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior() });
 
   return (
     <section id="home" className="relative overflow-x-clip">
@@ -59,10 +60,6 @@ export default function Hero() {
           </FadeUp>
 
           <div className="order-1 lg:order-2 space-y-5 md:space-y-6">
-            <FadeUp delay={0.05}>
-              <p className="section-label">// Research · Systems · Engineering</p>
-            </FadeUp>
-
             <FadeUp delay={0.08}>
               <h1 className="hero-title text-white">
                 Rushikesh D

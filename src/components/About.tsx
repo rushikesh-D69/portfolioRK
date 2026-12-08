@@ -7,7 +7,6 @@ export default function About() {
     <section id="about" className="section-padding border-t border-[rgba(255,255,255,0.06)]">
       <div className="max-w-content mx-auto px-6 md:px-10">
         <SectionHeader
-          label="Focus"
           title={
             <>
               <span className="block">Building Intelligent Systems</span>
@@ -22,7 +21,6 @@ export default function About() {
 
         <FadeUp>
           <div className="glass-card rounded-2xl p-10 md:p-16 lg:p-20 mb-20 md:mb-28 max-w-5xl">
-            <p className="section-label mb-8">Technical Profile</p>
             <h3 className="text-white font-extrabold text-[clamp(2rem,4.5vw,3.5rem)] tracking-[-0.04em] leading-[1.05] mb-10 max-w-3xl">
               Hardware constraints, firmware logic, and learned models — engineered as one stack.
             </h3>

@@ -16,7 +16,6 @@ export default function Experience() {
     <section id="experience" className="section-padding border-t border-[rgba(255,255,255,0.06)]">
       <div className="max-w-content mx-auto px-6 md:px-10">
         <SectionHeader
-          label="Background"
           title={
             <>
               <span className="block">Education &amp;</span>

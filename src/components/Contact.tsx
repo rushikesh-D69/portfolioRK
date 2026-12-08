@@ -109,7 +109,6 @@ export default function Contact() {
     <section id="contact" className="section-padding bg-bg-base border-t border-[rgba(255,255,255,0.06)]">
       <div className="max-w-content mx-auto px-6 md:px-10">
         <SectionHeader
-          label="Get In Touch"
           title={
             <>
               <span className="block">Let&apos;s</span>

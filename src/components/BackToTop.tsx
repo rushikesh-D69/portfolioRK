@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ChevronUp } from "lucide-react";
+import { scrollBehavior } from "@/lib/motion";
 
 export default function BackToTop() {
   const [visible, setVisible] = useState(false);
@@ -14,10 +15,10 @@ export default function BackToTop() {
 
   return (
     <button
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior() })}
       aria-label="Back to top"
       suppressHydrationWarning
-      className={`fixed bottom-8 right-8 z-50 w-11 h-11 rounded-xl border border-[rgba(255,255,255,0.08)] text-text-2 hover:text-white flex items-center justify-center transition-all duration-300 ${
+      className={`fixed bottom-8 right-8 z-50 w-11 h-11 rounded-xl border border-[rgba(255,255,255,0.08)] text-text-2 hover:text-white flex items-center justify-center transition-[opacity,transform] duration-200 ease-premium ${
         visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
       }`}
     >
