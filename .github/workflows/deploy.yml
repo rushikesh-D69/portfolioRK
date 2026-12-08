@@ -31,7 +31,6 @@ jobs:
         uses: actions/configure-pages@v6
         with:
           enablement: true
-          static_site_generator: next
 
       - name: Restore Next.js cache
         uses: actions/cache@v4
